@@ -14,6 +14,7 @@ module.exports = defineConfig({
     env: {
       PORT: new URL(url).port,
       STREAM_STATE: url === live ? 'live' : 'offline',
+      NINJA_CHATTER_ROOM_ID: 'test-room',
       TWITCH_CLIENT_ID: '',
       TWITCH_CLIENT_SECRET: '',
     },

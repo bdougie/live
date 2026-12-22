@@ -17,6 +17,21 @@ cpSync('next.config.js', resolve(dir, 'next.config.js'));
 
 const labels = [{ name: 'publish' }];
 if (process.env.STREAM_STATE === 'live') labels.push({ name: 'on-air' });
+if (process.env.STREAM_STATE === 'live' && !process.env.NINJA_CHATTER_ROOM_ID) {
+  process.env.CHAT_PREVIEW_MESSAGES = JSON.stringify(
+    [
+      ['twitch', 'dev_amy', 'Hey Brian 👋'],
+      ['youtube', 'gitfan', 'Just in time for GitHub Actions!'],
+      ['tiktok', 'octo_dev', 'Can we reuse this workflow across repos?'],
+      ['twitter', 'codewithsam', 'Would love to see a demo.'],
+    ].map(([source, name, text], i) => ({
+      id: String(i),
+      type: 'chat',
+      user: { name },
+      payload: { source, text },
+    })),
+  );
+}
 const issue = {
   number: 42,
   title: 'Build a workflow',

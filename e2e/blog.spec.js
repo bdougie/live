@@ -1,15 +1,16 @@
 const { test, expect } = require('@playwright/test');
 
-test.beforeEach(async ({ page }) => {
-  // Test the embed URLs and layout without contacting Twitch or loading its chat.
-  await page.route('https://**/*', (route) =>
-    route.fulfill({ contentType: 'text/html', body: '' }),
-  );
-});
-
 test('homepage shows the headline and offline actions', async ({ page }) => {
   await page.goto('/');
   await expect(page).toHaveTitle('bdougie.live');
+  await expect(page.getByRole('link', { name: /YouTube archive/ })).toHaveAttribute(
+    'href',
+    'https://www.youtube.com/@bdougie/streams',
+  );
+  await expect(page.locator('#about').getByText('YouTube ↗')).toHaveAttribute(
+    'href',
+    'https://www.youtube.com/@bdougie',
+  );
   const footer = page.getByRole('contentinfo');
   const personalSite = footer.getByRole('link', { name: /b\.dougie\.dev/ });
   await expect(personalSite).toBeVisible();
@@ -23,7 +24,7 @@ test('homepage shows the headline and offline actions', async ({ page }) => {
     'href',
     'https://www.twitch.tv/bdougieyo/videos',
   );
-  await expect(page.locator('iframe')).toHaveCount(0);
+  await expect(page.locator('#live .platforms, [role=log], iframe')).toHaveCount(0);
   await page.getByRole('link', { name: 'Schedule', exact: true }).click();
   await expect(page.getByRole('heading', { name: 'Up next' })).toBeInViewport();
 });
@@ -50,36 +51,47 @@ test('an unpublished issue returns 404 even via a direct URL', async ({ page }) 
   await expect(page.getByText('Unpublished draft')).toHaveCount(0);
 });
 
-test('live view embeds chat and offers playback at the supported size', async ({
-  page,
-  isMobile,
-}, testInfo) => {
+test('live links and combined chat', async ({ page }, testInfo) => {
+  let relay;
+  await page.routeWebSocket('wss://api.ninjachatter.com/stream/test-room', (socket) => {
+    relay = socket;
+  });
   await page.goto(testInfo.config.metadata.live);
   await expect(page.getByRole('status')).toContainText(/^live/i);
-  const chat = page.getByTitle('Twitch chat');
-  await expect(chat).toBeVisible();
-  await expect(chat).toHaveAttribute(
-    'src',
-    'https://www.twitch.tv/embed/bdougieyo/chat?parent=127.0.0.1',
-  );
-  const player = page.getByTitle('bdougieYO live on Twitch');
-  if (isMobile) {
-    await expect(player).toHaveCount(0);
-    await expect(
-      page.getByRole('link', { name: /Watch live on Twitch/ }),
-    ).toHaveAttribute('href', 'https://www.twitch.tv/bdougieyo');
-    await page.setViewportSize({ width: 400, height: 844 });
+  await expect(page.locator('iframe')).toHaveCount(0);
+  const links = page.locator('#live');
+  for (const [name, href] of [
+    ['Twitch', 'https://www.twitch.tv/bdougieyo'],
+    ['YouTube', 'https://www.youtube.com/@bdougie/live'],
+    ['TikTok', 'https://www.tiktok.com/@bdougieyo/live'],
+    ['X profile', 'https://x.com/bdougieyo'],
+  ]) {
+    await expect(links.getByRole('link', { name, exact: true })).toHaveAttribute(
+      'href',
+      href,
+    );
   }
-  await expect(player).toHaveAttribute(
-    'src',
-    'https://player.twitch.tv/?channel=bdougieyo&parent=127.0.0.1&muted=true',
-  );
-  await expect(player).toBeVisible();
-  const videoBox = await player.boundingBox();
-  const chatBox = await chat.boundingBox();
-  expect(videoBox.width).toBeGreaterThanOrEqual(400);
-  if (isMobile) expect(chatBox.y).toBeGreaterThanOrEqual(videoBox.y + videoBox.height);
-  else expect(chatBox.x).toBeGreaterThanOrEqual(videoBox.x + videoBox.width);
+  await expect(page.getByText('Connected', { exact: true })).toBeVisible();
+  const log = page.getByRole('log');
+  const send = (source) =>
+    relay.send(
+      JSON.stringify({
+        id: source,
+        type: 'chat',
+        user: { name: 'Alex' },
+        payload: { source, text: '<b>Hello</b>' },
+      }),
+    );
+  relay.send('invalid');
+  for (const source of ['twitch', 'youtube', 'tiktok', 'twitter', 'twitter', 'other'])
+    send(source);
+  await expect(log.locator('span')).toHaveText(['Twitch', 'YouTube', 'TikTok', 'X']);
+  await expect(log.getByText('<b>Hello</b>')).toHaveCount(4);
+  relay.send(JSON.stringify({ type: 'delete', payload: { target_id: 'youtube' } }));
+  await expect(log.locator('span')).toHaveText(['Twitch', 'TikTok', 'X']);
+  await relay.close();
+  await expect(page.getByText('Reconnecting…')).toBeVisible();
+  await expect(page.getByText('Connected', { exact: true })).toBeVisible();
   expect(
     await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth),
   ).toBe(true);

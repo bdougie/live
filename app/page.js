@@ -1,6 +1,6 @@
 import Studio from './studio';
 import { getBroadcast } from '../lib/broadcast.mjs';
-import { twitch, youtube, discord } from '../lib/twitch.mjs';
+import { twitch, youtube, discord, tiktok, xProfile } from '../lib/twitch.mjs';
 import Link from 'next/link';
 import { connection } from 'next/server';
 import { github, getPosts, postPath, excerpt } from '../lib/posts.mjs';
@@ -8,10 +8,13 @@ import { github, getPosts, postPath, excerpt } from '../lib/posts.mjs';
 export default async function Home() {
   await connection();
   const posts = await getPosts().catch(() => null);
-  const stream = await getBroadcast(posts);
+  const stream = { ...(await getBroadcast(posts)) };
+  if (process.env.CHAT_PREVIEW_MESSAGES) {
+    stream.preview = JSON.parse(process.env.CHAT_PREVIEW_MESSAGES);
+  }
   return (
     <>
-      <Studio stream={stream} />
+      <Studio stream={stream} room={process.env.NINJA_CHATTER_ROOM_ID} />
       <section id="work">
         <h2 className="label">Work Work</h2>
         {!posts && (
@@ -50,7 +53,8 @@ export default async function Home() {
           <a href={youtube}>YouTube ↗</a>
           <a href={discord}>Discord ↗</a>
           <a href={github}>GitHub ↗</a>
-          <a href="https://x.com/bdougieyo">X ↗</a>
+          <a href={tiktok}>TikTok ↗</a>
+          <a href={xProfile}>X ↗</a>
         </div>
       </section>
     </>

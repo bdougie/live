@@ -12,7 +12,7 @@
 Live now! _ISSUE TITLE_
 
 Twitch: https://twitch.tv/bdougieYO
-Youtube: https://www.youtube.com/channel/UCklWxKrTti61ZCROE1e5-MQ
+Youtube: https://www.youtube.com/@bdougie
 GitHub: https://github.com/MutualFun/live/issues/_NUM_
 Site: https://bdougie.live
 ```
