@@ -1,4 +1,0 @@
-{
-  "plugins": ["macros", "@babel/plugin-proposal-optional-chaining"],
-  "presets": ["next/babel", "@babel/preset-flow"]
-}
