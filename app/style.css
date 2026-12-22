@@ -121,7 +121,8 @@ article a {
   color: #6041c4;
 }
 footer {
-  gap: 20px;
+  flex-wrap: wrap;
+  gap: 12px 20px;
   padding: 36px 0;
   font-weight: 400;
 }
@@ -205,6 +206,9 @@ th {
   }
   footer {
     font-size: 0.75rem;
+  }
+  footer a:last-child {
+    flex-basis: 100%;
   }
 }
 header {

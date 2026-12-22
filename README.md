@@ -79,20 +79,28 @@ PORT=3172 STREAM_STATE=live TWITCH_CLIENT_ID= TWITCH_CLIENT_SECRET= NINJA_CHATTE
 
 To connect real messages, use a dedicated public room for this stream.
 
-1. Create a [Ninja Chatter](https://chat.socialstream.ninja/) room and enable
-   [read-only stream access](https://chat.socialstream.ninja/docs/developers.html).
-   Set `NINJA_CHATTER_ROOM_ID` in `.env.local` or Vercel and restart or redeploy.
+1. Create a [Ninja Chatter room](https://ninjachatter.com/dashboard.html)
+   and enable **Allow View-Only Mode** in Room Settings. Set
+   `NINJA_CHATTER_ROOM_ID` in `.env.local` or Vercel and restart or redeploy.
    The room ID is public. Never put an API key or session secret in this field.
-2. Install [Social Stream Ninja](https://socialstream.ninja/). Follow the
-   [relay instructions](https://chat.socialstream.ninja/docs/ingress.html)
-   to enable forwarding to Ninja Chatter. Keep the room's ingress key in the
-   extension. Only capture chats intended for public display.
-3. Keep the extension running with [each live chat](https://socialstream.ninja/docs/supported-sites.html)
-   selected, including manual selection for X Live and YouTube Live.
-   With the homepage live and connected, send a plain text test message on
-   each platform and check its badge. The preview uses simulated data.
-   The site handles room deletion events, but source moderation actions may
-   not reach the relay. Messages missed during a disconnect may be lost.
+2. In the room's **Audience Room** settings, enable the audience connection
+   and save. In [Social Stream Ninja](https://socialstream.ninja/docs/download.html),
+   open **Audience Room → Connect a room**. Review and approve the pairing
+   code in Ninja Chatter. Set **Publish these sources** to
+   `youtube, twitch, tiktok, twitter, x` and save the connection options.
+   This filters by platform. Only open chats intended for public display.
+3. Keep the extension's pinned background tab open. Open the
+   [Twitch chat popout](https://www.twitch.tv/popout/bdougieyo/chat), pop out
+   YouTube and X broadcast chats, and keep TikTok LIVE chat visible.
+   See the [source instructions](https://socialstream.ninja/docs/supported-sites.html).
+4. To test while offline, run the preview command above with the public room
+   ID after `NINJA_CHATTER_ROOM_ID=` instead of leaving it empty. Wait for
+   **Connected**, send a plain text message in your Twitch popout and check
+   the author, text and Twitch badge on the local page. This uses real chat
+   with a simulated live status. Repeat for other sources when available.
+
+The site handles room deletion events, but source moderation actions may
+not reach the relay. Messages missed during a disconnect may be lost.
 
 ## Deployment on Vercel
 

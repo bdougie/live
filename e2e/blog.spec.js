@@ -11,6 +11,11 @@ test('homepage shows the headline and offline actions', async ({ page }) => {
     'href',
     'https://www.youtube.com/@bdougie',
   );
+  const footer = page.getByRole('contentinfo');
+  const personalSite = footer.getByRole('link', { name: /b\.dougie\.dev/ });
+  await expect(personalSite).toBeVisible();
+  await expect(personalSite).toHaveAttribute('href', 'https://b.dougie.dev/');
+  expect(await footer.evaluate((el) => el.scrollWidth <= el.clientWidth)).toBe(true);
   await expect(page.getByRole('heading', { level: 1 })).toHaveAccessibleName(
     'Keeping it 100 on the internet.',
   );

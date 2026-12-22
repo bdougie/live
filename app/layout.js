@@ -30,6 +30,7 @@ export default function Layout({ children }) {
         </header>
         <main>{children}</main>
         <footer>
+          <a href="https://b.dougie.dev/">b.dougie.dev ↗</a>
           <a href="/feed.rss">RSS feed</a>
           <a href={github + '/issues?q=label%3Apublish'}>
             Published with GitHub Issues ↗
