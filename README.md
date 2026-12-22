@@ -12,8 +12,24 @@ npm ci
 npm run dev
 ```
 
-Open http://localhost:3000. Run `npm test` for offline tests and
+Open http://localhost:3000. Run `npm test` for unit tests and
 `npm run build && npm start` for a production preview.
+
+## Browser tests
+
+Install Playwright's Chromium browser once, then build the app and run the suite.
+
+```sh
+npx playwright install --only-shell chromium
+npm run build
+npm run test:e2e
+```
+
+Playwright runs the production build at desktop and mobile widths. It starts
+isolated offline and live servers on ports 3170 and 3171. GitHub issues and
+Twitch embeds use fixtures, so the tests need no credentials or live stream.
+Rebuild after changing the app. To inspect a failed run, open its trace with
+`npx playwright show-trace path/to/trace.zip`.
 
 ## Publishing
 
