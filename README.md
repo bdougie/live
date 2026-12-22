@@ -51,9 +51,18 @@ the Twitch player and chat use the current hostname. Serve over HTTPS in
 production. Below [Twitch’s 400px minimum player width](https://dev.twitch.tv/docs/embed/video-and-clips/),
 the watch link opens Twitch directly.
 
-## Deployment
+## Deployment on Vercel
 
-Netlify runs the Next.js build and serves server-rendered pages. The
-server needs outbound access to api.github.com at request time. For a
-fork, change the repository and site in `lib/posts.mjs` and update the
-branding in `app/`. Keep the source repository public.
+The [live project on Vercel](https://vercel.com/brian-douglas-projects-339a7e90/live)
+serves [bdougie.live](https://bdougie.live). Review the Vercel preview on
+each pull request before merging into `main`. Use the Next.js preset and
+the repository's `npm run build` script. Pages fetch public GitHub issues
+at request time.
+
+For automatic stream status, set `TWITCH_CLIENT_ID` and `TWITCH_CLIENT_SECRET`
+in the project's Production environment and redeploy. Configure Preview
+separately if you need automatic switching there.
+
+For a fork, change the repository and site in `lib/posts.mjs`, the channel
+links in `lib/twitch.mjs`, and the branding in `app/`. Keep the source
+repository public.

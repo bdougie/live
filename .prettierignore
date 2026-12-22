@@ -1,6 +1,7 @@
 /src/__generated__/
 /node_modules/
 /.git/
-/.netlify/
+/.vercel/
+/.next/
 /.firebase/
 /build
