@@ -1,0 +1,3 @@
+# Vercel handles deployment. Remove this file once the Netlify site is unlinked.
+[build]
+  ignore = "exit 0"
