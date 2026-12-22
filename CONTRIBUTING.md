@@ -15,9 +15,9 @@ Some thoughts to help you contribute to this project
 ## Setup (forks are preferred).
 
 ```sh
-$ git clone https://github.com/<your-name>/open-sauced
-$ cd open-sauced
-$ npm install
+$ git clone https://github.com/<your-name>/live
+$ cd live
+$ npm ci
 ```
 
 ## Building
@@ -29,7 +29,6 @@ $ npm run build
 ## Testing
 
 ```sh
-# the tests will run in watch mode by default
 $ npm run test
 ```
 

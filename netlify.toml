@@ -1,9 +1,3 @@
 [build]
-  publish = "public"
-  command = ""
-
-[[redirects]]
-  from = "/*"
-  to = "https://b.dougie.dev/:splat"
-  status = 301
-  force = true
+  publish = ".next"
+  command = "npm run build"

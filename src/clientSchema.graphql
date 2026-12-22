@@ -1,7 +1,0 @@
-extend type IssueConnection {
-  isClientFetched: Boolean
-}
-
-extend type Issue {
-  isClientFetched: Boolean
-}

@@ -5,3 +5,5 @@ build
 .git/
 dist
 build
+
+.env*
