@@ -29,4 +29,3 @@ yarn-error.log*
 
 .vercel
 .next
-.netlify
