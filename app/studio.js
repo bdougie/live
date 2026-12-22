@@ -1,20 +1,11 @@
 'use client';
 import { useEffect, useState } from 'react';
+import Chat from './chat';
 import { useRouter } from 'next/navigation';
-import { twitch, channel, youtube, discord } from '../lib/twitch.mjs';
+import { twitch, platforms, youtube, discord } from '../lib/twitch.mjs';
 
-function Player({ stream }) {
-  const [host, setHost] = useState('');
-  const [fits, setFits] = useState(false);
+function Broadcast({ stream, room }) {
   const [shared, setShared] = useState('');
-  useEffect(() => {
-    setHost(window.location.hostname);
-    const width = window.matchMedia('(min-width: 400px)');
-    const resize = () => setFits(width.matches);
-    resize();
-    width.addEventListener('change', resize);
-    return () => width.removeEventListener('change', resize);
-  }, []);
   async function share() {
     try {
       const url = window.location.origin + '/#live';
@@ -29,55 +20,33 @@ function Player({ stream }) {
   }
   return (
     <div className="broadcast">
-      <div>
-        {host && fits ? (
-          <iframe
-            title="bdougieYO live on Twitch"
-            className="player"
-            src={
-              'https://player.twitch.tv/?channel=' +
-              channel +
-              '&parent=' +
-              host +
-              '&muted=true'
-            }
-            allow="autoplay; fullscreen; picture-in-picture"
-            allowFullScreen
-          />
-        ) : (
-          <a className="watch" href={twitch}>
-            <span>▶ Watch live on Twitch ↗</span>
-          </a>
-        )}
+      <div className="destinations">
+        <img src="/studio.svg" width="210" height="151" alt="" />
         <div className="caption">
           <h2>{stream.title || 'Live with bdougieYO'}</h2>
           <button onClick={share}>{shared || 'Share ↗'}</button>
         </div>
-        {fits && <a href={twitch}>Open Twitch ↗</a>}
+        <p>Watch and join the chat on your platform.</p>
+        <div className="platforms">
+          {platforms.map(({ name, href }) => (
+            <a
+              key={name}
+              data-platform={name}
+              href={href}
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              {name === 'X' ? 'X profile' : name} <span aria-hidden="true">↗</span>
+            </a>
+          ))}
+        </div>
       </div>
-      <div className="chat">
-        <h2>
-          Live chat{' '}
-          <a
-            href={'https://www.twitch.tv/popout/' + channel + '/chat'}
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Pop out ↗
-          </a>
-        </h2>
-        {host && (
-          <iframe
-            title="Twitch chat"
-            src={'https://www.twitch.tv/embed/' + channel + '/chat?parent=' + host}
-          />
-        )}
-      </div>
+      <Chat key={room} room={room} preview={stream.preview} />
     </div>
   );
 }
 
-export default function Studio({ stream }) {
+export default function Studio({ stream, room }) {
   const router = useRouter();
   useEffect(() => {
     const refresh = () => {
@@ -99,11 +68,11 @@ export default function Studio({ stream }) {
             <div className="status" role="status">
               <i />
               {live
-                ? 'Live'
+                ? 'Live now'
                 : stream.status === 'offline'
                   ? 'Offline'
                   : 'Status unavailable'}{' '}
-              · Twitch {stream.viewers != null && ' · ' + stream.viewers + ' watching'}
+              {stream.viewers != null && ' · ' + stream.viewers + ' watching on Twitch'}
             </div>
             <h1>
               Keeping it <em>100</em> <br />
@@ -126,7 +95,7 @@ export default function Studio({ stream }) {
           </div>
           {!live && <img src="/studio.svg" width="320" height="230" alt="" />}
         </div>
-        {live && <Player stream={stream} />}
+        {live && <Broadcast stream={stream} room={room} />}
       </section>
       <section id="schedule">
         <h2 className="label">Schedule &amp; past streams</h2>

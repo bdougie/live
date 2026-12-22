@@ -27,7 +27,7 @@ npm run test:e2e
 
 Playwright runs the production build at desktop and mobile widths. It starts
 isolated offline and live servers on ports 3170 and 3171. GitHub issues and
-Twitch embeds use fixtures, so the tests need no credentials or live stream.
+chat messages use fixtures, so the tests need no credentials or live stream.
 Rebuild after changing the app. To inspect a failed run, open its trace with
 `npx playwright show-trace path/to/trace.zip`.
 
@@ -45,7 +45,7 @@ by number even after the title changes.
 Feeds are available at `/feed.rss`, `/feed.atom`, and `/feed.json`.
 The sitemap is at `/sitemap.xml`.
 
-## Streaming on Twitch
+## Live status
 
 The channel is `bdougieYO`. Choose one way to control the homepage.
 
@@ -62,10 +62,37 @@ The channel is `bdougieYO`. Choose one way to control the homepage.
   An unavailable status is shown separately from offline.
 
 The page checks for changes every minute while visible. Schedule times use
-Pacific time. Offline visitors see replay and community links. During streams,
-the Twitch player and chat use the current hostname. Serve over HTTPS in
-production. Below [Twitch’s 400px minimum player width](https://dev.twitch.tv/docs/embed/video-and-clips/),
-the watch link opens Twitch directly.
+Pacific time. Offline visitors see replay and community links. When the site is live, it shows links
+to Twitch, YouTube, TikTok and the X profile together. It does not check which
+other destinations are broadcasting. The viewer count is Twitch-only.
+
+## Combined live chat
+
+Viewers read the latest 100 messages received since opening the page and reply
+on the original platforms. Without a room, the page directs viewers to the
+platforms. To preview the layout with four sample messages, run `npm run build`
+and then the following command. Open http://127.0.0.1:3172.
+
+```sh
+PORT=3172 STREAM_STATE=live TWITCH_CLIENT_ID= TWITCH_CLIENT_SECRET= NINJA_CHATTER_ROOM_ID= node e2e/server.mjs
+```
+
+To connect real messages, use a dedicated public room for this stream.
+
+1. Create a [Ninja Chatter](https://chat.socialstream.ninja/) room and enable
+   [read-only stream access](https://chat.socialstream.ninja/docs/developers.html).
+   Set `NINJA_CHATTER_ROOM_ID` in `.env.local` or Vercel and restart or redeploy.
+   The room ID is public. Never put an API key or session secret in this field.
+2. Install [Social Stream Ninja](https://socialstream.ninja/). Follow the
+   [relay instructions](https://chat.socialstream.ninja/docs/ingress.html)
+   to enable forwarding to Ninja Chatter. Keep the room's ingress key in the
+   extension. Only capture chats intended for public display.
+3. Keep the extension running with [each live chat](https://socialstream.ninja/docs/supported-sites.html)
+   selected, including manual selection for X Live and YouTube Live.
+   With the homepage live and connected, send a plain text test message on
+   each platform and check its badge. The preview uses simulated data.
+   The site handles room deletion events, but source moderation actions may
+   not reach the relay. Messages missed during a disconnect may be lost.
 
 ## Deployment on Vercel
 

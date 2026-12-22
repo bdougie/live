@@ -262,7 +262,7 @@ section[id] {
 .actions,
 .social,
 .caption,
-.chat h2 {
+.chatHeader {
   display: flex;
   align-items: center;
   gap: 24px;
@@ -346,79 +346,112 @@ h3 {
 }
 .broadcast {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 330px;
+  grid-template-columns: 1.15fr 1fr;
   gap: 22px;
   margin-bottom: 48px;
 }
-.broadcast iframe,
-.chat,
-.watch {
-  width: 100%;
+.destinations,
+.chat {
+  min-width: 0;
   border: 2px solid #242033;
-  border-radius: 12px;
-  display: block;
-  background: #242033;
+  border-radius: 14px;
+  box-shadow: 4px 4px #242033;
+  overflow: hidden;
 }
-.player {
-  aspect-ratio: 16/9;
-  min-height: 300px;
+.destinations {
+  padding: 22px;
+  background: #ebe6ff;
+}
+.destinations img {
+  display: block;
+  margin: auto;
 }
 .caption,
-.chat h2 {
+.chatHeader {
   justify-content: space-between;
 }
 .caption {
-  margin: 18px 0 10px;
+  margin-top: 14px;
   flex-wrap: nowrap;
 }
 .caption h2 {
-  font-size: 1.6rem;
   overflow-wrap: anywhere;
 }
 .caption button {
   white-space: nowrap;
+  background: #faf8f2;
+}
+.destinations p {
+  margin: 10px 0 16px;
+  font-size: 1rem;
+}
+.platforms {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+[data-platform='Twitch'] {
+  background: #c8bbff;
+}
+[data-platform='YouTube'] {
+  background: #ffaba0;
+}
+[data-platform='TikTok'] {
+  background: #81efe7;
+}
+[data-platform='X'] {
+  background: #242033;
+  color: white;
+}
+.platforms a {
+  display: flex;
+  justify-content: space-between;
+  border: 2px solid #242033;
+  border-radius: 8px;
+  padding: 9px 14px;
+  text-decoration: none;
+  font-size: 0.95rem;
+  font-weight: 750;
+}
+.platforms a:hover {
+  background: #c3fc96;
+  color: #242033;
 }
 .chat {
   display: flex;
   flex-direction: column;
-  overflow: hidden;
-  background: #ebe6ff;
+  background: white;
 }
-.chat h2 {
-  font-size: 1.22rem;
-  padding: 16px;
+.chatHeader {
+  padding: 14px 18px;
+  background: #ffebdb;
+  border-bottom: 2px solid;
 }
-.chat h2 a {
-  font-size: 0.85rem;
-  letter-spacing: 0;
+.chatHeader h2 {
+  font-size: 1.35rem;
 }
-.chat iframe {
+.chat [role='log'] {
+  overflow-y: auto;
+  overflow-wrap: anywhere;
+  height: 0;
+  min-height: 330px;
   flex: 1;
-  border: 0;
-  border-radius: 0;
-  min-height: 360px;
+  padding: 0 18px;
+  font-size: 0.96rem;
 }
-.watch {
-  display: grid;
-  place-items: center;
-  aspect-ratio: 16/9;
-  color: white;
-  font-weight: bold;
-  text-decoration: none;
+.message {
+  padding: 12px 0;
 }
-.watch {
-  background: #ebe6ff url('/studio.svg') center 10% / auto 65% no-repeat;
-  align-items: end;
-  padding-bottom: 14px;
+.message + .message {
+  border-top: 1px solid #ddd;
 }
-.watch span {
-  background: #242033;
-  padding: 7px 14px;
-  border-radius: 8px;
-  font-size: 0.9rem;
-}
-.watch:hover {
-  color: #c3fc96;
+.message span {
+  display: inline-block;
+  border-radius: 5px;
+  padding: 1px 8px;
+  margin-right: 4px;
+  font-size: 0.76rem;
+  font-weight: 750;
 }
 @media (max-width: 840px) {
   header {
@@ -442,8 +475,12 @@ h3 {
   .broadcast {
     grid-template-columns: minmax(0, 1fr);
   }
-  .chat iframe {
-    min-height: 410px;
+  .destinations {
+    padding: 16px;
+  }
+  .destinations img {
+    width: 140px;
+    height: auto;
   }
 }
 @media (max-width: 690px) {
@@ -496,13 +533,5 @@ h3 {
   }
   .onAir .intro {
     padding-top: 24px;
-  }
-}
-@media (min-width: 400px) and (max-width: 436px) {
-  .broadcast .player {
-    width: 100vw;
-    margin-left: -18px;
-    border: none;
-    border-radius: 0;
   }
 }
